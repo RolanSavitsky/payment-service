@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:mongodb="http://www.liquibase.org/xml/ns/mongodb"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+            http://www.liquibase.org/xml/ns/mongodb
+            http://www.liquibase.org/xml/ns/mongodb/liquibase-mongodb-latest.xsd">
+
+    <changeSet id="001-create-payments-collection" author="rolan">
+        <mongodb:createCollection collectionName="payments">
+            <mongodb:options>
+                {
+                    validator: {
+                        $jsonSchema: {
+                            bsonType: "object",
+                            required: ["order_id", "user_id", "status", "timestamp", "payment_amount"],
+                            properties: {
+                                order_id: { bsonType: "long" },
+                                user_id: { bsonType: "long" },
+                                status: { enum: ["PENDING", "SUCCESS", "FAILED"] },
+                                timestamp:      { bsonType: "date" },
+                                payment_amount: { bsonType: ["string", "decimal"] }
+                            }
+                        }
+                    }
+                }
+            </mongodb:options>
+        </mongodb:createCollection>
+    </changeSet>
+
+    <changeSet id="002-payments-index-order-id" author="rolan">
+        <mongodb:createIndex collectionName="payments">
+            <mongodb:keys>
+                { order_id: 1 }
+            </mongodb:keys>
+            <mongodb:options>
+                { name: "idx_payments_order_id"}
+            </mongodb:options>
+        </mongodb:createIndex>
+    </changeSet>
+
+    <changeSet id="003-payments-index-status" author="rolan">
+        <mongodb:createIndex collectionName="payments">
+            <mongodb:keys>
+                { status: 1 }
+            </mongodb:keys>
+            <mongodb:options>
+                { name: "idx_payments_status"}
+            </mongodb:options>
+        </mongodb:createIndex>
+    </changeSet>
+
+    <changeSet id="004-payments-index-timestamp" author="rolan">
+        <mongodb:createIndex collectionName="payments">
+            <mongodb:keys>
+                { timestamp: 1 }
+            </mongodb:keys>
+            <mongodb:options>
+                { name: "idx_payments_timestamp"}
+            </mongodb:options>
+        </mongodb:createIndex>
+    </changeSet>
+
+    <changeSet id="005-payments-index-user-id-timestamp" author="rolan">
+        <mongodb:createIndex collectionName="payments">
+            <mongodb:keys>
+                { user_id: 1, timestamp: 1 }
+            </mongodb:keys>
+            <mongodb:options>
+                { name: "idx_payments_user_id_timestamp" }
+            </mongodb:options>
+        </mongodb:createIndex>
+    </changeSet>
+
+</databaseChangeLog>
