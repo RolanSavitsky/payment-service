@@ -3,6 +3,7 @@ package com.inno.paymentservice.service;
 import com.inno.paymentservice.client.RandomNumberClient;
 import com.inno.paymentservice.entity.Payment;
 import com.inno.paymentservice.entity.PaymentStatus;
+import com.inno.paymentservice.producer.PaymentEventProducer;
 import com.inno.paymentservice.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
@@ -14,6 +15,7 @@ public class PaymentProcessor {
 
     private final PaymentRepository paymentRepository;
     private final RandomNumberClient randomNumberClient;
+    private final PaymentEventProducer paymentEventProducer;
 
     @Async
     public void process(String paymentId) {
@@ -32,5 +34,7 @@ public class PaymentProcessor {
 
         payment.setStatus(status);
         paymentRepository.save(payment);
+
+        paymentEventProducer.sendCreatePayment(payment);
     }
 }
