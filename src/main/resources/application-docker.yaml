@@ -1,0 +1,12 @@
+spring:
+  mongodb:
+    uri: ${MONGODB_URI}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+
+auth:
+  jwks-uri: ${AUTH_JWKS_URI}
+
+random-api:
+  url: ${RANDOM_API_URL}
