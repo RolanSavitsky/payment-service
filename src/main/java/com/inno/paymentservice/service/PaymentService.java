@@ -4,6 +4,7 @@ import com.inno.paymentservice.dto.PaymentRequest;
 import com.inno.paymentservice.dto.PaymentResponse;
 import com.inno.paymentservice.entity.Payment;
 import com.inno.paymentservice.entity.PaymentStatus;
+import com.inno.paymentservice.exception.InvalidDateRangeException;
 import com.inno.paymentservice.exception.PaymentNotFoundException;
 import com.inno.paymentservice.mapper.PaymentMapper;
 import com.inno.paymentservice.repository.PaymentRepository;
@@ -54,14 +55,22 @@ public class PaymentService {
     }
 
     public BigDecimal sumForUser(Long userId, LocalDateTime from, LocalDateTime to) {
+        validateRange(from, to);
         return orZero(paymentRepository.sumAmountByUserIdAndPeriod(userId, from, to));
     }
 
     public BigDecimal sumForAll(LocalDateTime from, LocalDateTime to) {
+        validateRange(from, to);
         return orZero(paymentRepository.sumAmountByPeriod(from, to));
     }
 
     private BigDecimal orZero(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
+    }
+
+    private void validateRange(LocalDateTime from, LocalDateTime to) {
+        if (!from.isBefore(to)) {
+            throw new InvalidDateRangeException("'from' must not be after 'to'");
+        }
     }
 }
