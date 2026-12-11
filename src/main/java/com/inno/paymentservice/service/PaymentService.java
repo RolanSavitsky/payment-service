@@ -39,7 +39,7 @@ public class PaymentService {
     public PaymentResponse getById(String id) {
         return paymentRepository.findById(id)
                 .map(paymentMapper::toResponse)
-                .orElseThrow(() -> new PaymentNotFoundException(id));
+                .orElseThrow(() -> new PaymentNotFoundException("Payment not found: " + id));
     }
 
     public List<PaymentResponse> search(Long userId, Long orderId, PaymentStatus status) {
